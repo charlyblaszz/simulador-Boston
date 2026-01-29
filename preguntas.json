@@ -1,0 +1,308 @@
+{
+  "caseStudy": "Descripción general\n\nLitware, Inc. es una empresa farmacéutica que tiene una subsidiaria llamada Fabrikam, Inc.\n\nLitware tiene oficinas en Boston y Seattle, pero tiene empleados ubicados en todo Estados Unidos. Los empleados se conectan de forma remota a cualquiera de las oficinas usando una conexión VPN.\n\nEntorno existente. Entorno de identidad\n\nLa red contiene un bosque de Active Directory llamado litware.com que está vinculado a un inquilino de Microsoft Entra llamado litware.com. Microsoft Entra Connect usa autenticación de paso a través y tiene deshabilitada la sincronización de hash de contraseñas.\n\nLitware.com contiene un usuario llamado User1 que supervisa todo el desarrollo de aplicaciones. User1 NO está asignado a ningún rol de Microsoft Entra.\n\nLitware implementa Microsoft Entra Application Proxy.\n\nFabrikam tiene un inquilino de Microsoft Entra llamado fabrikam.com. Los usuarios de Fabrikam acceden a los recursos en litware.com usando cuentas de invitado en el inquilino de litware.com.\n\nEntorno existente. Entorno en la nube\n\nTodos los usuarios en Litware tienen licencias de Microsoft 365 Enterprise E5. Todas las políticas integradas de detección de anomalías en Microsoft Defender for Cloud Apps están habilitadas.\n\nLitware tiene una suscripción de Azure asociada al inquilino de Microsoft Entra litware.com. La suscripción contiene una instancia de Microsoft Sentinel que usa el conector de datos de Microsoft Entra ID y el conector de datos de Office 365. Microsoft Sentinel actualmente recopila los registros de inicio de sesión de Microsoft Entra y los registros de auditoría.\n\nEntorno existente. Entorno local\n\nLa red local contiene los servidores que se muestran en la siguiente tabla.\n\nNombre | Sistema operativo | Oficina | Descripción\nDC1 | Windows Server 2019 | Boston | Controlador de dominio para litware.com\nSERVER1 | Windows Server 2019 | Boston | Servidor miembro en litware.com que ejecuta el conector de Microsoft Entra Application Proxy\nSERVER2 | Windows Server 2019 | Boston | Servidor miembro que tiene Microsoft Entra Connect instalado\n\nAmbas oficinas de Litware se conectan directamente a internet. Ambas oficinas se conectan a redes virtuales en la suscripción de Azure usando una conexión VPN de sitio a sitio. Todos los controladores de dominio locales tienen prohibido acceder a internet.\n\nRequisitos. Requisitos de delegación\n\nDelegar la administración de roles con privilegios usando Microsoft Entra Privileged Identity Management (PIM).\nEvitar que usuarios sin privilegios registren aplicaciones en el inquilino de Microsoft Entra litware.com.\nUsar programas personalizados para la gobernanza de identidad.\nAsegurar que User1 pueda crear aplicaciones empresariales en el inquilino de Microsoft Entra.\nUsar el principio de menor privilegio.\n\nRequisitos. Requisitos de licenciamiento\n\nLitware agregó recientemente un atributo de usuario personalizado llamado LWLicenses al bosque de Active Directory litware.com. Litware quiere administrar la asignación de planes de servicio de Microsoft Entra ID modificando el valor del atributo LWLicenses. Los usuarios que tengan el valor apropiado para LWLicenses deben ser agregados automáticamente a un grupo de Microsoft 365 que tenga asignadas las licencias apropiadas.\n\nRequisitos. Requisitos de administración\n\nLitware quiere crear un grupo llamado LWGroup1 que contendrá todas las cuentas de usuario de Microsoft Entra para Litware pero excluirá todas las cuentas de invitado de Microsoft Entra.\n\nRequisitos. Requisitos de autenticación\n\nImplementar autenticación multifactor (MFA) para todos los usuarios de Litware usando políticas de acceso condicional.\nEximir a los usuarios de usar MFA para autenticarse en Microsoft Entra ID desde la oficina de Boston de Litware.\nImplementar una lista de contraseñas prohibidas para el bosque litware.com.\nForzar MFA al acceder a aplicaciones locales.\nDetectar y corregir automáticamente credenciales filtradas externamente.\n\nRequisitos. Requisitos de acceso\n\nControlar todo el acceso a todos los recursos de Azure y aplicaciones de Microsoft Entra ID usando políticas de acceso condicional.\nImplementar una política de acceso condicional que tenga controles de sesión para Microsoft SharePoint Online.\nControlar el acceso privilegiado a aplicaciones usando Microsoft Entra Access Reviews.\n\nRequisitos. Requisitos de monitoreo\n\nLitware quiere usar la regla Fusion en Microsoft Sentinel para detectar ataques de múltiples etapas que incluyan una combinación de inicios de sesión sospechosos de Microsoft Entra seguidos por actividad anómala de Microsoft Office 365.",
+
+  "questions": [
+    {
+      "question": "Necesitas configurar los ajustes de MFA para los usuarios que se conectan desde la oficina de Boston. La solución debe cumplir con los requisitos de autenticación y los requisitos de acceso.\n\n¿Qué deberías incluir en la configuración?",
+      "options": {
+        "A": "ubicaciones con nombre que tienen un rango de direcciones IP privadas",
+        "B": "ubicaciones con nombre que tienen un rango de direcciones IP públicas",
+        "C": "IPs de confianza que tienen un rango de direcciones IP públicas",
+        "D": "IPs de confianza que tienen un rango de direcciones IP privadas"
+      },
+      "correct": "B",
+      "explanation": {
+        "yes": "Las ubicaciones con nombre con rangos de IP públicas permiten identificar la oficina de Boston dentro de las políticas de acceso condicional y eximir MFA desde esa ubicación.",
+        "no": {
+          "A": "Las direcciones IP privadas no son visibles para Microsoft Entra ID durante la autenticación en la nube.",
+          "C": "Las IPs de confianza son una característica heredada y no se alinean con el uso moderno de acceso condicional.",
+          "D": "Combina direcciones IP privadas con una característica heredada, lo que no cumple los requisitos."
+        }
+      }
+    },
+    {
+      "question": "Necesitas cumplir con los requisitos de autenticación para credenciales filtradas.\n\n¿Qué deberías hacer?",
+      "options": {
+        "A": "Habilitar la sincronización de hash de contraseñas en Microsoft Entra Connect sync.",
+        "B": "Configurar Microsoft Entra Password Protection.",
+        "C": "Configurar una política de métodos de autenticación de Microsoft Entra.",
+        "D": "Habilitar la federación con PingFederate en Microsoft Entra Connect sync."
+      },
+      "correct": "A",
+      "explanation": {
+        "yes": "La sincronización de hash de contraseñas debe estar habilitada para que Microsoft Entra pueda detectar credenciales filtradas externamente y aplicar correcciones automáticas.",
+        "no": {
+          "B": "Microsoft Entra Password Protection se usa para bloquear contraseñas débiles o prohibidas, no para detectar credenciales filtradas externamente.",
+          "C": "Las políticas de métodos de autenticación controlan cómo se autentican los usuarios, pero no habilitan la detección de credenciales filtradas.",
+          "D": "La federación con PingFederate no proporciona detección de credenciales comprometidas en Microsoft Entra."
+        }
+      }
+    },
+    {
+  "question": "Necesitas realizar un seguimiento de las asignaciones de acceso a aplicaciones usando Identity Governance. La solución debe cumplir con los requisitos de delegación.\n\n¿Qué deberías hacer primero?",
+  "options": {
+    "A": "Modificar la configuración de consentimiento de usuario para las aplicaciones empresariales.",
+    "B": "Crear un catálogo.",
+    "C": "Crear un programa.",
+    "D": "Modificar la configuración de solicitudes de consentimiento de administrador para las aplicaciones empresariales."
+  },
+  "correct": "C",
+  "explanation": {
+    "yes": "En Identity Governance, primero se debe crear un programa para definir el marco de gobernanza antes de organizar recursos y accesos. Los programas permiten aplicar delegación y control de accesos de acuerdo con los requisitos establecidos.",
+    "no": {
+      "A": "La configuración de consentimiento de usuario controla cómo los usuarios otorgan permisos, pero no establece el seguimiento de accesos mediante Identity Governance.",
+      "B": "Los catálogos se usan para agrupar recursos, pero deben crearse después de definir un programa.",
+      "D": "La configuración de solicitudes de consentimiento de administrador no está relacionada directamente con el seguimiento de accesos mediante Identity Governance."
+    }
+  }
+},
+{
+  "question": "Necesitas configurar la asignación de licencias de Microsoft Entra ID a los usuarios de Litware. La solución debe cumplir con los requisitos de licenciamiento.\n\n¿Qué deberías hacer?",
+  "type": "dropdown",
+  "items": [
+    {
+      "label": "Configuración de Microsoft Entra Connect a modificar:",
+      "options": [
+        "Directory Extensions",
+        "Domain Filtering",
+        "Optional Features"
+      ],
+      "correct": "Directory Extensions"
+    },
+    {
+      "label": "Asignar licencias de Microsoft Entra ID a:",
+      "options": [
+        "Un grupo de Microsoft Entra que solo tenga grupos anidados",
+        "Un grupo de Microsoft Entra que tenga el tipo de membresía Asignada",
+        "Un grupo de Microsoft Entra que tenga el tipo de membresía Usuario dinámico"
+      ],
+      "correct": "Un grupo de Microsoft Entra que tenga el tipo de membresía Usuario dinámico"
+    }
+  ],
+  "explanation": {
+    "yes": "Las extensiones de directorio permiten sincronizar atributos personalizados como LWLicenses y los grupos dinámicos permiten asignar licencias automáticamente según esos atributos.",
+    "no": "Las otras opciones no permiten automatizar la asignación de licencias basada en atributos sincronizados desde Active Directory."
+  }
+},
+{
+  "question": "Necesitas identificar qué roles usar para administrar las asignaciones de roles. La solución debe cumplir con los requisitos de delegación.\n\n¿Qué deberías identificar?",
+  "type": "dropdown",
+  "items": [
+    {
+      "label": "Para administrar las asignaciones de roles de Microsoft Entra, usar:",
+      "options": [
+        "Administrador global",
+        "Administrador de roles con privilegios",
+        "Administrador de seguridad",
+        "Administrador de acceso de usuarios"
+      ],
+      "correct": "Administrador de roles con privilegios"
+    },
+    {
+      "label": "Para administrar las asignaciones de roles de recursos de Azure, usar:",
+      "options": [
+        "Administrador global",
+        "Administrador de roles con privilegios",
+        "Administrador de seguridad",
+        "Administrador de acceso de usuarios"
+      ],
+      "correct": "Administrador de acceso de usuarios"
+    }
+  ],
+  "explanation": {
+    "yes": "El rol Administrador de roles con privilegios se usa para administrar asignaciones de roles de Microsoft Entra mediante PIM, y el rol Administrador de acceso de usuarios se usa para administrar asignaciones de roles de recursos de Azure, cumpliendo con el principio de menor privilegio.",
+    "no": "Los otros roles proporcionan permisos más amplios o no están diseñados específicamente para administrar asignaciones de roles de Microsoft Entra o recursos de Azure según los requisitos de delegación."
+  }
+},
+{
+  "question": "HOTSPOT\n\nNecesitas admitir los cambios planificados y cumplir con los requisitos técnicos para MFA.\n\n¿Qué característica deberías usar y cuánto tiempo antes deben los usuarios completar el registro?",
+  "type": "dropdown",
+  "items": [
+    {
+      "label": "Característica:",
+      "options": [
+        "Una política de métodos de autenticación",
+        "Una política de acceso condicional",
+        "Una política de registro de MFA",
+        "La configuración del servidor de autenticación multifactor"
+      ],
+      "correct": "Una política de acceso condicional"
+    },
+    {
+      "label": "Período de gracia:",
+      "options": [
+        "7 días",
+        "14 días",
+        "28 días"
+      ],
+      "correct": "14 días"
+    }
+  ],
+  "explanation": {
+    "yes": "Las políticas de acceso condicional permiten exigir MFA y aplicar un período de gracia para que los usuarios completen el registro antes de que se bloquee el acceso.",
+    "no": "Las otras opciones no permiten aplicar de forma centralizada los requisitos de MFA con un período de gracia alineado a los cambios planificados."
+  }
+},
+{
+  "question": "¿Cómo debería configurarse el acceso a las aplicaciones locales?",
+  "type": "dropdown",
+  "items": [
+    {
+      "label": "Configurar el servicio proxy de Azure AD Password Protection en:",
+      "options": [
+        "DC1",
+        "SERVER1",
+        "SERVER2"
+      ],
+      "correct": "SERVER2"
+    },
+    {
+      "label": "Configurar la lista de contraseñas:",
+      "options": [
+        "En Azure AD",
+        "En DC1",
+        "En SERVER1",
+        "En SERVER2"
+      ],
+      "correct": "En DC1"
+    }
+  ],
+  "explanation": {
+    "yes": "El servicio proxy de Azure AD Password Protection debe instalarse en un servidor miembro como SERVER2, y la lista de contraseñas debe aplicarse en los controladores de dominio como DC1 para que las contraseñas prohibidas se validen en el entorno local.",
+    "no": "Instalar el proxy en un controlador de dominio o en servidores incorrectos no cumple con la arquitectura recomendada de Azure AD Password Protection."
+  }
+},
+{
+  "question": "Necesitas crear el grupo LWGroup1 para cumplir con los requisitos de administración.\n\n¿Cómo deberías completar la regla de membresía dinámica?",
+  "type": "dropdown",
+  "items": [
+    {
+      "label": "(user.objectId -ne",
+      "options": [
+        "Guest",
+        "Member",
+        "Null"
+      ],
+      "correct": "Guest"
+    },
+    {
+      "label": ") and (user.userType -eq",
+      "options": [
+        "Guest",
+        "Member",
+        "Null"
+      ],
+      "correct": "Member"
+    }
+  ],
+  "explanation": {
+    "yes": "La regla excluye las cuentas de invitado y solo incluye cuentas de tipo Member, lo que permite que LWGroup1 contenga únicamente usuarios internos de Litware y no cuentas de invitados.",
+    "no": "Seleccionar Guest o Null en combinaciones incorrectas incluiría cuentas de invitados o no filtraría correctamente los usuarios según el tipo requerido."
+  }
+},
+{
+  "question": "Necesitas configurar el registro de aplicaciones en Microsoft Entra para cumplir con los requisitos de delegación.\n\n¿Qué deberías hacer?",
+  "type": "dropdown",
+  "items": [
+    {
+      "label": "Configuración a nivel de inquilino de Microsoft Entra a modificar:",
+      "options": [
+        "Permitir que los usuarios registren aplicaciones",
+        "Los usuarios pueden otorgar consentimiento a aplicaciones que acceden a datos de la empresa en su nombre",
+        "Los usuarios pueden solicitar consentimiento de administrador para aplicaciones a las que no pueden otorgar consentimiento"
+      ],
+      "correct": "Permitir que los usuarios registren aplicaciones"
+    },
+    {
+      "label": "Rol a asignar a User1:",
+      "options": [
+        "Administrador de aplicaciones",
+        "Desarrollador de aplicaciones",
+        "Administrador de aplicaciones en la nube"
+      ],
+      "correct": "Desarrollador de aplicaciones"
+    }
+  ],
+  "explanation": {
+    "yes": "Al permitir el registro de aplicaciones a nivel de inquilino y asignar a User1 el rol de Desarrollador de aplicaciones, se cumple el requisito de que User1 pueda crear aplicaciones empresariales mientras se aplica el principio de menor privilegio.",
+    "no": "Las otras configuraciones de consentimiento no controlan directamente el registro de aplicaciones, y los otros roles otorgan permisos más amplios de los necesarios para cumplir con los requisitos de delegación."
+  }
+},
+{
+  "question": "Necesitas implementar restricciones para aplicaciones locales y SharePoint Online para cumplir con los requisitos de autenticación y los requisitos de acceso.\n\n¿Qué deberías hacer?",
+  "type": "dropdown",
+  "items": [
+    {
+      "label": "Para aplicaciones locales:",
+      "options": [
+        "Configurar las políticas de Microsoft Defender for Cloud Apps.",
+        "Modificar la configuración de consentimiento de usuario para las aplicaciones empresariales.",
+        "Publicar las aplicaciones usando Microsoft Entra Application Proxy."
+      ],
+      "correct": "Publicar las aplicaciones usando Microsoft Entra Application Proxy."
+    },
+    {
+      "label": "Para SharePoint Online:",
+      "options": [
+        "Configurar restricciones aplicadas por la aplicación.",
+        "Modificar la configuración de consentimiento de usuario para las aplicaciones empresariales.",
+        "Publicar una aplicación usando Microsoft Entra Application Proxy."
+      ],
+      "correct": "Configurar restricciones aplicadas por la aplicación."
+    }
+  ],
+  "explanation": {
+    "yes": "Microsoft Entra Application Proxy permite publicar aplicaciones locales de forma segura y aplicar MFA y acceso condicional, mientras que las restricciones aplicadas por la aplicación en SharePoint Online permiten controlar las sesiones mediante políticas de acceso condicional.",
+    "no": "Las políticas de Defender for Cloud Apps y la configuración de consentimiento de usuario no cumplen directamente con los requisitos de acceso y autenticación para aplicaciones locales y SharePoint Online descritos en el caso de estudio."
+  }
+},
+{
+  "question": "Necesitas implementar restricciones de contraseñas para cumplir con los requisitos de autenticación.\n\nInstalas el agente DC de Microsoft Entra Password Protection en DC1.\n\n¿Qué deberías hacer a continuación?",
+  "type": "dropdown",
+  "items": [
+    {
+      "label": "Configurar el servicio proxy de Microsoft Entra Password Protection en:",
+      "options": [
+        "DC1",
+        "SERVER1",
+        "SERVER2"
+      ],
+      "correct": "SERVER1"
+    },
+    {
+      "label": "Configurar la lista de contraseñas:",
+      "options": [
+        "En Microsoft Entra ID",
+        "En DC1",
+        "En SERVER1",
+        "En SERVER2"
+      ],
+      "correct": "En Microsoft Entra ID"
+    }
+  ],
+  "explanation": {
+    "yes": "El servicio proxy de Microsoft Entra Password Protection debe instalarse en un servidor miembro como SERVER1 para comunicarse con Microsoft Entra ID, y la lista de contraseñas se configura en Microsoft Entra ID para aplicarse tanto en la nube como en el entorno local.",
+    "no": "Instalar el proxy en un controlador de dominio o configurar la lista localmente no sigue la arquitectura correcta de Microsoft Entra Password Protection."
+  }
+},
+{
+  "question": "Necesitas configurar la detección de ataques de múltiples etapas para cumplir con los requisitos de monitoreo.\n\n¿Qué deberías hacer?",
+  "options": {
+    "A": "Personalizar la lógica de reglas de Microsoft Sentinel.",
+    "B": "Crear un libro de trabajo.",
+    "C": "Agregar conectores de datos de Microsoft Sentinel.",
+    "D": "Agregar un playbook de Microsoft Sentinel."
+  },
+  "correct": "A",
+  "explanation": {
+    "yes": "Para detectar ataques de múltiples etapas usando la regla Fusion en Microsoft Sentinel, es necesario personalizar o ajustar la lógica de las reglas para correlacionar inicios de sesión sospechosos de Microsoft Entra con actividad anómala de Office 365, cumpliendo con los requisitos de monitoreo.",
+    "no": {
+      "B": "Los libros de trabajo se usan para visualización y análisis, pero no configuran la detección automática de ataques de múltiples etapas.",
+      "C": "Los conectores de datos solo permiten recopilar información, pero no definen la lógica de detección.",
+      "D": "Los playbooks automatizan respuestas, pero no crean reglas de detección de ataques."
+    }
+  }
+}
+
+  ]
+}
